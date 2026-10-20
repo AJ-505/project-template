@@ -115,6 +115,37 @@ Before presenting anything:
 Quality bar, in order: correct, verified, then clean. No-slop means no
 presenting work you have not run.
 
+## Where commands run
+
+Heavy commands run on a GitHub Actions runner, not on the machine. Light
+commands run on the machine. The split is mechanical. The `ci` command decides:
+
+```bash
+~/.local/bin/ci classify "<command>"
+~/.local/bin/ci run -- "pnpm typecheck"
+```
+
+Light means the command only reads. Heavy means the command installs,
+compiles, bundles, typechecks, tests or runs arbitrary code. When the
+classification is not clear, treat the command as heavy.
+
+This repository needs one workflow file before the first run:
+
+```bash
+~/.local/bin/ci install            # opens a pull request
+~/.local/bin/ci install --direct   # pushes straight to the default branch
+```
+
+Browser work, dev servers, file watchers, commands that read outside the
+repository and commands that need a secret always stay local. A runner has no
+secrets and no browser.
+
+A runner is not the local machine. It has 2 cores and 8GB. Results match.
+Timings do not. Read the output before you draw a conclusion.
+
+Minutes are metered. GitHub Free includes 2,000 minutes a month for private
+repositories. One run proves a command. Do not re-run it to feel sure.
+
 ## Adversarial judgment
 
 Subagents are the review force. Use them on judgment-worthy work. Never
@@ -165,12 +196,25 @@ Every implementation ends with two HTML pages:
    what was verified, with real command output pasted in. Proof is a section,
    never a separate `.md` file. If a thing cannot be proved yet, say so.
 
-**The debrief** (required reading, under `debriefs/`). Plain-language, written
-with unslop, what happened and why it matters. The "what" is for everyone,
-including non-devs. The "why" is for the devs and the ones studying to be.
+**The debrief** (required reading, under `debriefs/`). Written with unslop,
+one page, three layers.
+
+- The "what": what happened, plain language. For everyone, including non-devs.
+- The "why": the reasoning under the calls. For the devs and the ones
+  studying to be.
+- The "how": the technical layer. The mechanisms, the tradeoffs, the numbers,
+  the same depth of cause and effect as the report, written as a narrative
+  rather than an inventory. For engineers, and for anyone reading to
+  understand the inside of the work.
+
 A human who was not in the session reads the debrief and understands the
-project one level deeper. The human fills their own account of what they
-learned; the agent leaves the space for it, it does not write that part.
+project one level deeper.
+
+**The human's account section.** It is a real mechanism, not a phrase. Before
+the debrief ships, the agent asks the human for their account in chat. The
+human's words are pasted verbatim into the section, attributed as a quote.
+The agent never writes that part, never edits it, never fills it when empty.
+If the human has nothing to say, the section stays empty and says so.
 
 Every implementation includes one of each, including the final wrap-up. The
 chat gets a short summary, never the two pages as plain text. Give the user
